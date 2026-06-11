@@ -3,7 +3,7 @@
   const KEY = 'jujutsu_survivors_save_v1';
   const DEFAULT = {
     gold: 0,
-    unlocked: { gojo: true, yuji: false, nobara: false, megumi: false },
+    unlocked: { gojo: true, sukuna: true, yuji: false, nobara: false, megumi: false },
     selected: 'gojo',
     best: { time: 0, kills: 0 }
   };

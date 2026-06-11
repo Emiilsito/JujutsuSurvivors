@@ -189,5 +189,6 @@
   renderMenu();
   // cuando cargue el spritesheet de Gojo, refresca el menú para mostrar su retrato real
   if (!Assets.gojoReady) Assets.gojoSheet.addEventListener('load', () => { if (Game.state === 'menu') renderMenu(); });
+  if (!Assets.sukunaReady) Assets.sukunaSheet.addEventListener('load', () => { if (Game.state === 'menu') renderMenu(); });
   Game._startLoop();
 })();

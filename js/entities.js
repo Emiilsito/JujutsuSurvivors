@@ -146,6 +146,28 @@
         ctx.globalAlpha = 1;
         return;
       }
+      // SUKUNA: arte real de su spritesheet
+      if (this.key === 'sukuna' && Assets.sukunaReady) {
+        let anim = 'idle', fi = 0;
+        if (this.domainT > 0) {
+          anim = 'domainSign';
+          const frames = Assets.SUKUNA.anims.domainSign.frames.length;
+          fi = Math.floor((1 - this.domainT / (this.domainDur || 2.6)) * frames);
+        } else if (this.castT > 0) {
+          anim = this.castAnim || 'fugaSign';
+          const frames = Assets.SUKUNA.anims[anim].frames.length;
+          fi = Math.min(frames - 1, Math.floor((1 - this.castT / (this.castDur || 1)) * frames));
+        } else if (this.attackT > 0) {
+          anim = (this.attackKind === 'punch') ? 'punch' : 'slash';
+          const frames = Assets.SUKUNA.anims[anim].frames.length;
+          fi = Math.min(frames - 1, Math.floor((1 - Math.max(0, this.attackT) / (this.attackDur || 0.18)) * frames));
+        } else if (this.moving) { anim = 'walk'; fi = Math.floor(this.anim); }
+        else { anim = 'idle'; fi = Math.floor(this.anim * 0.5); }
+        const cx = this.x - cam.x, footY = this.y - cam.y + 20;
+        Assets.drawSukunaSprite(ctx, anim, fi, cx, footY, 56, this.facing);
+        ctx.globalAlpha = 1;
+        return;
+      }
       const spr = Assets.sprites[this.key][this.facing][this.attackT > 0 ? 'attack' : this.pose];
       const sx = this.x - cam.x - S / 2, sy = this.y - cam.y - S / 2;
       ctx.drawImage(spr, sx, sy);
@@ -159,6 +181,7 @@
       this.maxhp = def.hp; this.hp = def.hp;
       this.speed = def.speed; this.dmg = def.dmg; this.xp = def.xp; this.gold = def.gold;
       this.radius = def.radius || 12;
+      this.scale = def.scale || 1; this.big = !!def.big;
       this.vx = 0; this.vy = 0;
       this.marked = false; this.markT = 0;
       this.hitT = 0; this.dead = false;
@@ -180,17 +203,18 @@
     draw(ctx, cam) {
       const spr = Assets.curses[this.kind];
       const bob = Math.sin(this.anim) * 1.5;
-      const sx = this.x - cam.x - S / 2, sy = this.y - cam.y - S / 2 + bob;
+      const size = S * this.scale;
+      const sx = this.x - cam.x - size / 2, sy = this.y - cam.y - size / 2 + bob;
       if (this.hitT > 0) { ctx.globalAlpha = 0.9; ctx.filter = 'brightness(2.2)'; }
-      ctx.drawImage(spr, sx, sy);
+      ctx.drawImage(spr, sx, sy, size, size);
       ctx.filter = 'none'; ctx.globalAlpha = 1;
       if (this.marked) {
         ctx.strokeStyle = '#ff5a8a'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(this.x - cam.x, this.y - cam.y, this.radius + 4, 0, 7); ctx.stroke();
       }
-      // barra de vida pequeña para tank/boss
-      if (this.kind === 'tank' || this.kind === 'boss') {
-        const w = this.kind === 'boss' ? 40 : 26;
+      // barra de vida para portadores de dedo y grados especiales
+      if (this.big) {
+        const w = this.scale >= 1.6 ? 46 : 28;
         ctx.fillStyle = '#000a'; ctx.fillRect(this.x - cam.x - w / 2, sy - 6, w, 4);
         ctx.fillStyle = '#ff4b6a'; ctx.fillRect(this.x - cam.x - w / 2, sy - 6, w * (this.hp / this.maxhp), 4);
       }
@@ -211,9 +235,9 @@
       this.life -= dt; this.t += dt;
       if (this.life <= 0) this.dead = true;
       // estela de energía (partículas que quedan atrás)
-      if (this.o.kind === 'orb') {
+      if (this.o.kind === 'orb' || this.o.kind === 'fire') {
         this._trailAcc = (this._trailAcc || 0) + dt;
-        const rate = this.o.fx === 'purple' ? 0.012 : 0.03;
+        const rate = this.o.kind === 'fire' ? 0.015 : (this.o.fx === 'purple' ? 0.012 : 0.03);
         while (this._trailAcc >= rate) {
           this._trailAcc -= rate;
           const jitter = this.radius * 0.5;
@@ -240,8 +264,23 @@
         ctx.strokeStyle = o.color; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - this.vx * 0.012, y - this.vy * 0.012); ctx.stroke();
       } else if (o.kind === 'slash') {
-        ctx.fillStyle = o.color; ctx.globalAlpha = .85;
-        ctx.beginPath(); ctx.ellipse(x, y, 14, 6, Math.atan2(this.vy, this.vx), 0, 7); ctx.fill();
+        // tajo (Desmantelar): cuchilla alargada en la dirección de avance
+        const ang = Math.atan2(this.vy, this.vx);
+        ctx.translate(x, y); ctx.rotate(ang);
+        ctx.fillStyle = o.color; ctx.globalAlpha = .9;
+        ctx.beginPath(); ctx.moveTo(-18, 0); ctx.lineTo(10, -4); ctx.lineTo(20, 0); ctx.lineTo(10, 4); ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = .5; ctx.fillStyle = '#fff'; ctx.fillRect(-14, -1, 26, 2);
+      } else if (o.kind === 'fire') {
+        // FLECHA DE FUEGO (Fūga): fuego real del sheet + halo, en aditivo
+        const r = this.radius + Math.sin(this.t * 24) * 2;
+        ctx.globalCompositeOperation = 'lighter';
+        const g = ctx.createRadialGradient(x, y, 1, x, y, r * 1.9);
+        g.addColorStop(0, '#fff'); g.addColorStop(0.35, '#ff9a1a'); g.addColorStop(0.7, '#ff3a0a'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 1.9, 0, 7); ctx.fill();
+        if (Assets.sukunaReady) {
+          const fr = Assets.SUKUNA.fx.fire[Math.floor(this.t * 18) % Assets.SUKUNA.fx.fire.length];
+          Assets.drawSukunaFx(ctx, fr, x, y, r * 3.4, Math.atan2(this.vy, this.vx), true);
+        }
       } else {
         // ===== ORBE DE ENERGÍA MALDITA (procedural y animado) =====
         drawCursedOrb(ctx, x, y, this.radius, o.fx || 'blue', o.color, this.t, Math.atan2(this.vy, this.vx));

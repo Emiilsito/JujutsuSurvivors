@@ -196,9 +196,56 @@
       special2(G, p, stats) {
         G.startPurple(p, this.weapon.dmg, stats);
       }
+    },
+
+    sukuna: {
+      key: 'sukuna', name: 'Ryōmen Sukuna', price: PRICE * 2,
+      desc: 'El Rey de las Maldiciones (Shibuya). Puñetazo, Desmantelar y Cortar. E: Fūga · Q: Santuario Malévolo.',
+      base: { hp: 165, speed: 192, power: 1.5 },
+      ability: { name: 'Fūga (E)', cd: 8 },
+      ability2: { name: 'Santuario Malévolo (Q)', cd: 24 },
+      sheet: true,
+
+      // AUTO: combo Puñetazo → Desmantelar (tajos rectos) → Cortar (tajo fuerte)
+      weapon: {
+        name: 'Técnica de Sukuna', baseCd: 0.7, dmg: 42, _step: 0,
+        attack(G, p, stats) {
+          const t = G.nearestEnemy(p.x, p.y, 560);
+          const ang = t ? Math.atan2(t.y - p.y, t.x - p.x) : (p.facing > 0 ? 0 : Math.PI);
+          if (t) p.facing = t.x < p.x ? -1 : 1;
+          const seq = ['punch', 'dismantle', 'cleave'];
+          const kind = seq[this._step % seq.length]; this._step++;
+          if (kind === 'punch') {
+            p.attackKind = 'punch';
+            G.spawnMelee(p.x, p.y, p.facing, 72 * stats.area, 1.0, this.dmg * stats.power,
+              { color: '#ff5a3c', sprite: 'punch', life: 0.16, knockback: 300 });
+          } else if (kind === 'dismantle') {
+            // 解 Desmantelar: tajos rectos que atraviesan todo
+            p.attackKind = 'slash';
+            const n = 2 + Math.floor(stats.multishot);
+            for (let i = 0; i < n; i++) {
+              const a = ang + (i - (n - 1) / 2) * 0.13;
+              G.spawnProjectile(p.x, p.y, a, 660, this.dmg * 0.8 * stats.power,
+                { color: '#ffd0c0', kind: 'slash', pierce: 999, life: 0.5 });
+            }
+          } else {
+            // 捌 Cortar: tajo fuerte en arco, crítico
+            p.attackKind = 'slash';
+            G.spawnMelee(p.x, p.y, p.facing, 100 * stats.area, 1.6, this.dmg * 1.8 * stats.power,
+              { color: '#ff3030', sprite: 'slash', life: 0.2, knockback: 260, crit: true });
+            G.burst(p.x + p.facing * 50, p.y, '#ffd0c0', 8);
+          }
+        }
+      },
+
+      // DEFINITIVA 1 (E): Fūga — flecha de fuego (con sello de manos)
+      special(G, p, stats) { G.fuga(p, this.weapon.dmg, stats); },
+
+      // DEFINITIVA 2 (Q): Expansión de Dominio — Santuario Malévolo (伏魔御厨子)
+      special2(G, p, stats) { G.malevolentShrine(p, this.weapon.dmg, stats); }
     }
   };
 
-  Characters.order = ['gojo', 'yuji', 'nobara', 'megumi'];
+  Characters.order = ['gojo', 'sukuna', 'yuji', 'nobara', 'megumi'];
   window.Characters = Characters;
 })();

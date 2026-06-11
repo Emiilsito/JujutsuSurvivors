@@ -1,9 +1,13 @@
 # ---- Intermedios de las herramientas (se regeneran con tools/) ----
-tools/gojo.bin
+tools/*.bin
 tools/bands.json
 tools/fx.json
+tools/*-bands.json
+tools/*-left.json
 tools/strips/
-# Nota: assets/gojo.png SÍ se versiona (lo carga el juego en runtime).
+tools/sk/
+image.png
+# Nota: assets/gojo.png y assets/sukuna.png SÍ se versionan (los carga el juego).
 
 # ---- Dependencias / build ----
 node_modules/

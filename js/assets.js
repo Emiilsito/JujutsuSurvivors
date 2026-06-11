@@ -118,7 +118,9 @@
     megumi: { hair:'#1c2233', hairShade:'#0d1018', skin:'#eec39a', skinShade:'#cfa074',
             outfit:'#23303a', outfitShade:'#16212a', accent:'#3a6b8c', eyes:'#243a4a', hairFn:hairs.megumi },
     gojo: { hair:'#f2f4ff', hairShade:'#c4c8e0', skin:'#f3cba2', skinShade:'#d7aa7e',
-            outfit:'#141822', outfitShade:'#0b0e15', accent:'#3ca0ff', eyes:'#3ca0ff', hairFn:hairs.gojo }
+            outfit:'#141822', outfitShade:'#0b0e15', accent:'#3ca0ff', eyes:'#3ca0ff', hairFn:hairs.gojo },
+    sukuna: { hair:'#e8616e', hairShade:'#b03a4a', skin:'#f0c49a', skinShade:'#d4a276',
+            outfit:'#1b2230', outfitShade:'#10141d', accent:'#9c1828', eyes:'#1a1414', hairFn:hairs.megumi }
   };
 
   // Genera un set de frames para un personaje
@@ -145,37 +147,70 @@
     const ctx = c.getContext('2d');
     ctx.imageSmoothingEnabled = false;
     px(ctx, 9, 27, 14, 3, 'rgba(0,0,0,0.3)');
-    if (kind === 'grunt') { // mancha morada con ojos
-      ctx.fillStyle = '#4a2b6e';
-      ctx.beginPath(); ctx.arc(16, 16, 9, 0, 7); ctx.fill();
-      ctx.fillStyle = '#6a3b9e';
-      ctx.beginPath(); ctx.arc(16, 14, 6, 0, 7); ctx.fill();
-      px(ctx, 12, 13, 3, 3, '#ffe34b'); px(ctx, 18, 13, 3, 3, '#ffe34b');
-      px(ctx, 13, 14, 1, 1, '#000'); px(ctx, 19, 14, 1, 1, '#000');
-      px(ctx, 12, 20, 8, 2, '#1a0d28');
-    } else if (kind === 'fast') { // rojo, delgado
-      ctx.fillStyle = '#7a1f2a';
-      ctx.beginPath(); ctx.moveTo(16, 6); ctx.lineTo(24, 24); ctx.lineTo(8, 24); ctx.closePath(); ctx.fill();
-      px(ctx, 12, 15, 3, 3, '#ff4b4b'); px(ctx, 18, 15, 3, 3, '#ff4b4b');
-      px(ctx, 11, 21, 10, 2, '#3a0a10');
-    } else if (kind === 'tank') { // gordo azul-gris
-      ctx.fillStyle = '#34405a';
-      ctx.beginPath(); ctx.arc(16, 17, 11, 0, 7); ctx.fill();
-      ctx.fillStyle = '#48587a';
-      ctx.beginPath(); ctx.arc(16, 15, 8, 0, 7); ctx.fill();
-      px(ctx, 11, 14, 4, 4, '#cfe0ff'); px(ctx, 18, 14, 4, 4, '#cfe0ff');
-      px(ctx, 12, 15, 2, 2, '#000'); px(ctx, 19, 15, 2, 2, '#000');
-      px(ctx, 10, 22, 12, 3, '#1a2030');
-    } else if (kind === 'boss') { // especial maldición de grado alto
-      ctx.fillStyle = '#2a0e3e';
-      ctx.beginPath(); ctx.arc(16, 16, 13, 0, 7); ctx.fill();
-      ctx.fillStyle = '#6a1f4e';
-      ctx.beginPath(); ctx.arc(16, 14, 9, 0, 7); ctx.fill();
-      px(ctx, 10, 12, 4, 4, '#ff2b6e'); px(ctx, 18, 12, 4, 4, '#ff2b6e');
-      px(ctx, 11, 13, 2, 2, '#fff'); px(ctx, 19, 13, 2, 2, '#fff');
-      // cuernos
-      px(ctx, 8, 4, 3, 6, '#1a0820'); px(ctx, 21, 4, 3, 6, '#1a0820');
-      px(ctx, 10, 21, 12, 4, '#0e0418');
+    if (kind === 'grunt') {
+      // ESPÍRITU MALDITO DE BAJO GRADO: blob amorfo gris-morado, boca dentada
+      ctx.fillStyle = '#352c3e';
+      ctx.beginPath(); ctx.arc(16, 17, 10, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(11, 12, 5, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(22, 13, 4, 0, 7); ctx.fill();
+      ctx.fillStyle = '#473a52'; ctx.beginPath(); ctx.arc(16, 15, 7, 0, 7); ctx.fill();
+      // ojos dispares amarillentos
+      px(ctx, 10, 12, 3, 3, '#e8d24a'); px(ctx, 18, 10, 4, 4, '#e8d24a');
+      px(ctx, 11, 13, 1, 1, '#160c1e'); px(ctx, 19, 11, 2, 2, '#160c1e');
+      // boca dentada
+      px(ctx, 10, 19, 12, 5, '#140a18');
+      ctx.fillStyle = '#e9e0d0';
+      for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(10 + i * 2.6, 19); ctx.lineTo(11.3 + i * 2.6, 23); ctx.lineTo(12.6 + i * 2.6, 19); ctx.fill(); }
+    } else if (kind === 'fast') {
+      // MALDICIÓN ÁGIL: cuerpo afilado rojo, ojo único, tentáculos
+      ctx.fillStyle = '#6e1f2a';
+      ctx.beginPath(); ctx.moveTo(16, 5); ctx.lineTo(23, 22); ctx.lineTo(9, 22); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#8e2a38'; ctx.beginPath(); ctx.arc(16, 16, 5, 0, 7); ctx.fill();
+      px(ctx, 13, 13, 7, 6, '#ffd24a');
+      ctx.fillStyle = '#7a0010'; ctx.beginPath(); ctx.arc(16, 16, 2, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#6e1f2a'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(10, 22); ctx.lineTo(7, 28); ctx.moveTo(16, 23); ctx.lineTo(16, 29); ctx.moveTo(22, 22); ctx.lineTo(25, 28); ctx.stroke();
+      px(ctx, 12, 20, 2, 1, '#1a0008'); px(ctx, 18, 20, 2, 1, '#1a0008');
+    } else if (kind === 'tank') {
+      // PORTADOR DE DEDO (encarnación del dedo de Sukuna): carne marrón, varios ojos/bocas
+      ctx.fillStyle = '#6b4a32'; ctx.beginPath(); ctx.arc(16, 17, 12, 0, 7); ctx.fill();
+      ctx.fillStyle = '#7d5a3e'; ctx.beginPath(); ctx.arc(16, 15, 9, 0, 7); ctx.fill();
+      [[10, 12], [20, 11], [14, 9], [22, 16], [9, 18]].forEach(([ex, ey]) => { px(ctx, ex, ey, 3, 3, '#f0e6c0'); px(ctx, ex + 1, ey + 1, 1, 1, '#101010'); });
+      px(ctx, 11, 20, 10, 4, '#1a0e08');
+      ctx.fillStyle = '#d8cba0';
+      for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(11 + i * 3, 20); ctx.lineTo(12.5 + i * 3, 23.5); ctx.lineTo(14 + i * 3, 20); ctx.fill(); }
+      ctx.strokeStyle = '#3a2418'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(8, 15); ctx.lineTo(12, 17); ctx.moveTo(24, 14); ctx.lineTo(20, 16); ctx.stroke();
+    } else if (kind === 'jogo') {
+      // JOGO — Grado Especial: cabeza de VOLCÁN con ojo y lava
+      ctx.fillStyle = '#2c2530'; ctx.beginPath(); ctx.moveTo(8, 30); ctx.lineTo(11, 18); ctx.lineTo(21, 18); ctx.lineTo(24, 30); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#5a4332'; ctx.beginPath(); ctx.moveTo(7, 18); ctx.lineTo(16, 3); ctx.lineTo(25, 18); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#6e5440'; ctx.beginPath(); ctx.moveTo(10, 18); ctx.lineTo(16, 6); ctx.lineTo(22, 18); ctx.closePath(); ctx.fill();
+      px(ctx, 13, 3, 6, 3, '#ff7a1a'); px(ctx, 14, 1, 4, 2, '#ffd24a');
+      ctx.strokeStyle = '#ff5a1a'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(16, 7); ctx.lineTo(13, 14); ctx.moveTo(16, 7); ctx.lineTo(19, 13); ctx.stroke();
+      px(ctx, 12, 12, 8, 4, '#1a0e08'); px(ctx, 15, 13, 3, 2, '#ffcf3a');
+    } else if (kind === 'hanami') {
+      // HANAMI — Grado Especial: maldición vegetal, pétalos y ojos redondos
+      ctx.fillStyle = '#4f4226'; ctx.beginPath(); ctx.arc(16, 18, 10, 0, 7); ctx.fill();
+      ctx.fillStyle = '#5f5230'; ctx.beginPath(); ctx.arc(16, 16, 7, 0, 7); ctx.fill();
+      ctx.fillStyle = '#e8dcc0';
+      for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; ctx.save(); ctx.translate(16, 13); ctx.rotate(a); ctx.beginPath(); ctx.ellipse(0, -7, 3, 5, 0, 0, 7); ctx.fill(); ctx.restore(); }
+      ctx.fillStyle = '#caa86a'; ctx.beginPath(); ctx.arc(16, 13, 4, 0, 7); ctx.fill();
+      px(ctx, 12, 11, 4, 4, '#ffffff'); px(ctx, 18, 11, 4, 4, '#ffffff'); px(ctx, 13, 12, 2, 2, '#2a1a0a'); px(ctx, 19, 12, 2, 2, '#2a1a0a');
+      ctx.strokeStyle = '#3f3420'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(7, 19); ctx.lineTo(3, 23); ctx.moveTo(25, 19); ctx.lineTo(29, 23); ctx.stroke();
+      px(ctx, 9, 21, 2, 2, '#5a8a3a'); px(ctx, 21, 21, 2, 2, '#5a8a3a');
+    } else if (kind === 'mahito') {
+      // MAHITO — Grado Especial: humanoide gris-azulado con costuras
+      ctx.fillStyle = '#7e8895'; px(ctx, 11, 17, 10, 10, '#7e8895');
+      ctx.beginPath(); ctx.arc(16, 18, 9, 0, 7); ctx.fillStyle = '#8a93a0'; ctx.fill();
+      px(ctx, 11, 7, 10, 9, '#9aa3b0');
+      // pelo gris desordenado (bob)
+      px(ctx, 10, 5, 12, 4, '#b9c0cc'); px(ctx, 10, 7, 2, 5, '#b9c0cc'); px(ctx, 20, 7, 2, 5, '#b9c0cc');
+      // costuras
+      ctx.strokeStyle = '#2a3038'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(16, 8); ctx.lineTo(16, 15); ctx.moveTo(12, 11); ctx.lineTo(20, 11);
+      ctx.moveTo(11, 20); ctx.lineTo(21, 20); ctx.moveTo(13, 24); ctx.lineTo(19, 24); ctx.stroke();
+      [[16, 9], [16, 12], [14, 20], [18, 23]].forEach(([sx, sy]) => { px(ctx, sx, sy, 1, 2, '#2a3038'); px(ctx, sx - 1, sy + 1, 3, 1, '#2a3038'); });
+      px(ctx, 12, 10, 2, 2, '#3aa0d0'); px(ctx, 18, 10, 2, 2, '#3aa0d0');
     }
     return c;
   }
@@ -247,6 +282,67 @@
     ctx.restore();
   };
 
+  // ====== SUKUNA (Shibuya) — sheet de Delthablack ======
+  const sukunaSheet = new Image();
+  Assets.sukunaReady = false;
+  sukunaSheet.onload = () => { Assets.sukunaReady = true; };
+  sukunaSheet.onerror = () => { Assets.sukunaReady = false; };
+  sukunaSheet.src = 'assets/sukuna.png';
+  Assets.sukunaSheet = sukunaSheet;
+
+  // helper: genera 'count' frames repartidos uniformemente en [x0,x1]
+  function evenFrames(x0, x1, count) {
+    const step = (x1 - x0) / count, w = Math.round(step * 0.92), out = [];
+    for (let i = 0; i < count; i++) out.push([Math.round(x0 + i * step), w]);
+    return out;
+  }
+
+  Assets.SUKUNA = {
+    // Portada: el render grande de Sukuna con fuego (cara + torso)
+    portrait: { x: 1230, y: 370, w: 340, h: 340 },
+    anims: {
+      idle:   { y: 410, h: 60, frames: [[11, 25], [37, 25], [67, 23], [95, 23]] },
+      walk:   { y: 497, h: 66, frames: [[37, 27], [71, 26], [108, 24], [143, 22], [175, 22], [207, 26], [243, 26], [278, 24], [311, 22]] },
+      punch:  { y: 1241, h: 58, frames: [[6, 33], [49, 38], [92, 42], [150, 45]] },
+      // Desmantelar/Cortar: frames de tajo (Dismantle/Kai)
+      slash:  { y: 1766, h: 72, frames: [[12, 36], [225, 38], [282, 37], [338, 47]] },
+      // Fūga: sello de manos
+      fugaSign: { y: 1939, h: 80, frames: [[8, 26], [37, 28], [96, 31], [132, 24], [161, 28], [194, 30]] },
+      // Fūga: disparo de la flecha de fuego
+      fugaShoot: { y: 2134, h: 72, frames: [[8, 40], [61, 41], [118, 42], [168, 67]] },
+      // Dominio: Santuario Malévolo — sello de manos
+      domainSign: { y: 2250, h: 60, frames: [[8, 23], [37, 28], [75, 32], [118, 24], [151, 24], [184, 24], [217, 24]] }
+    },
+    fx: {
+      // frames de fuego (sobre negro → dibujar en aditivo)
+      fire: [{ x: 533, y: 2033, w: 160, h: 93 }, { x: 722, y: 2033, w: 160, h: 93 }, { x: 904, y: 2033, w: 160, h: 93 }, { x: 1081, y: 2033, w: 160, h: 93 }],
+      // Santuario Malévolo (伏魔御厨子)
+      shrine: { x: 11, y: 2330, w: 274, h: 295 }
+    }
+  };
+
+  Assets.drawSukunaSprite = function (ctx, anim, frameIdx, cx, footY, targetH, facing) {
+    const A = Assets.SUKUNA.anims[anim] || Assets.SUKUNA.anims.idle;
+    const fr = A.frames[((frameIdx % A.frames.length) + A.frames.length) % A.frames.length];
+    const sx = fr[0], sy = A.y, sw = fr[1], sh = A.h;
+    const scale = targetH / sh, dw = sw * scale, dh = sh * scale;
+    ctx.save(); ctx.translate(cx, footY);
+    if (facing < 0) ctx.scale(-1, 1);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(Assets.sukunaSheet, sx, sy, sw, sh, -dw / 2, -dh, dw, dh);
+    ctx.restore();
+  };
+
+  // Dibuja una región FX del sheet de Sukuna (fuego: additive=true; santuario: false)
+  Assets.drawSukunaFx = function (ctx, region, x, y, size, rot, additive) {
+    const r = region; const scale = size / Math.max(r.w, r.h);
+    ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot);
+    if (additive) ctx.globalCompositeOperation = 'lighter';
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(Assets.sukunaSheet, r.x, r.y, r.w, r.h, -r.w * scale / 2, -r.h * scale / 2, r.w * scale, r.h * scale);
+    ctx.restore();
+  };
+
   // Dibuja un orbe/efecto real del sheet centrado en (x,y) con tamaño 'size'.
   Assets.drawGojoFx = function (ctx, fxName, x, y, size, rot) {
     const r = Assets.GOJO.fx[fxName]; if (!r) return false;
@@ -264,8 +360,8 @@
   Assets.sprites = {};
   Assets.curses = {};
   Assets.build = function () {
-    ['yuji', 'nobara', 'megumi', 'gojo'].forEach(k => { Assets.sprites[k] = buildCharacterSprites(k); });
-    ['grunt', 'fast', 'tank', 'boss'].forEach(k => { Assets.curses[k] = buildCurse(k); });
+    ['yuji', 'nobara', 'megumi', 'gojo', 'sukuna'].forEach(k => { Assets.sprites[k] = buildCharacterSprites(k); });
+    ['grunt', 'fast', 'tank', 'jogo', 'hanami', 'mahito'].forEach(k => { Assets.curses[k] = buildCurse(k); });
     Assets.gem = buildGem();
     Assets.coin = buildCoin();
   };
@@ -281,6 +377,14 @@
       const sc = Math.min(canvas.width / r.w, canvas.height / r.h);
       const dw = r.w * sc, dh = r.h * sc;
       ctx.drawImage(Assets.gojoSheet, r.x, r.y, r.w, r.h,
+        (canvas.width - dw) / 2, (canvas.height - dh) / 2, dw, dh);
+      return;
+    }
+    if (key === 'sukuna' && Assets.sukunaReady) {
+      const r = Assets.SUKUNA.portrait;
+      const sc = Math.min(canvas.width / r.w, canvas.height / r.h);
+      const dw = r.w * sc, dh = r.h * sc;
+      ctx.drawImage(Assets.sukunaSheet, r.x, r.y, r.w, r.h,
         (canvas.width - dw) / 2, (canvas.height - dh) / 2, dw, dh);
       return;
     }

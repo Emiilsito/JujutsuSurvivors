@@ -86,11 +86,21 @@
       const g = env(c, bp, t, 0.01, 0.4, 0.45); g.connect(c.destination); src.start(t); src.stop(t + 0.5);
     },
 
-    // VOZ japonesa: "Ryōiki Tenkai... Muryōkūsho"
-    sayDomain() {
+    // Llamarada de fuego (Fūga)
+    fire() {
+      const c = ac(); if (!c || !this.enabled) return; const t = c.currentTime;
+      const src = c.createBufferSource(); src.buffer = noiseBuffer(c, 0.5);
+      const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(900, t); bp.frequency.exponentialRampToValueAtTime(2600, t + 0.3); bp.Q.value = 0.6; src.connect(bp);
+      const g = env(c, bp, t, 0.02, 0.45, 0.4); g.connect(c.destination); src.start(t); src.stop(t + 0.5);
+      const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.4);
+      const og = env(c, o, t, 0.02, 0.25, 0.4); og.connect(c.destination); o.start(t); o.stop(t + 0.45);
+    },
+
+    // VOZ japonesa del dominio (Gojo: Muryōkūsho · Sukuna: Fukuma Mizushi…)
+    sayDomain(text) {
       try {
         if (!window.speechSynthesis) return;
-        const u = new SpeechSynthesisUtterance('領域展開、無量空処');
+        const u = new SpeechSynthesisUtterance(text || '領域展開、無量空処');
         u.lang = 'ja-JP'; u.rate = 0.92; u.pitch = 0.6; u.volume = 1;
         const vs = speechSynthesis.getVoices();
         const jv = vs.find(v => /ja(-|_)?JP|japan|日本/i.test(v.lang + ' ' + v.name));

@@ -72,9 +72,12 @@
     const m = 1 + t / 90; // multiplicador temporal
     switch (kind) {
       case 'grunt': return { hp: 18 * m, speed: 58, dmg: 8, xp: 1, gold: 1, radius: 11 };
-      case 'fast': return { hp: 12 * m, speed: 110, dmg: 7, xp: 1, gold: 1, radius: 10 };
-      case 'tank': return { hp: 90 * m, speed: 40, dmg: 16, xp: 4, gold: 4, radius: 15 };
-      case 'boss': return { hp: 900 * m, speed: 52, dmg: 28, xp: 40, gold: 80, radius: 22 };
+      case 'fast': return { hp: 12 * m, speed: 118, dmg: 7, xp: 1, gold: 1, radius: 10 };
+      case 'tank': return { hp: 110 * m, speed: 42, dmg: 16, xp: 5, gold: 5, radius: 16, scale: 1.3, big: true };
+      // Grados Especiales (jefes)
+      case 'jogo': return { hp: 1100 * m, speed: 50, dmg: 32, xp: 45, gold: 90, radius: 24, scale: 1.8, big: true, name: 'JOGO 漏瑚' };
+      case 'hanami': return { hp: 1400 * m, speed: 44, dmg: 26, xp: 45, gold: 90, radius: 24, scale: 1.8, big: true, name: 'HANAMI 花御' };
+      case 'mahito': return { hp: 1000 * m, speed: 62, dmg: 30, xp: 45, gold: 90, radius: 23, scale: 1.7, big: true, name: 'MAHITO 真人' };
     }
   }
 
@@ -129,7 +132,7 @@
     p.attackCd -= dt; if (p.attackT > 0) p.attackT -= dt;
     if (!frozen && p.attackCd <= 0) {
       p.attackCd = p.char.weapon.baseCd * p.stats.cdMult;
-      p.attackDur = p.key === 'gojo' ? 0.22 : 0.18;
+      p.attackDur = p.key === 'gojo' ? 0.22 : p.key === 'sukuna' ? 0.26 : 0.18;
       p.attackT = p.attackDur;
       p.char.weapon.attack(this, p, p.stats);
     }
@@ -253,11 +256,14 @@
   };
 
   function spawnBoss() {
+    const variants = ['jogo', 'hanami', 'mahito'];
+    const kind = variants[Math.floor(Math.random() * variants.length)];
+    const def = enemyDef(kind, Game.time);
     const a = Math.random() * Math.PI * 2;
-    const x = Game.player.x + Math.cos(a) * 380, y = Game.player.y + Math.sin(a) * 380;
-    Game.enemies.push(new Ent.Enemy('boss', x, y, enemyDef('boss', Game.time)));
-    Game.popup(Game.player.x, Game.player.y - 80, '¡MALDICIÓN DE GRADO ESPECIAL!', '#ff2b6e');
-    Game.flash('#3a0a18');
+    const x = Game.player.x + Math.cos(a) * 400, y = Game.player.y + Math.sin(a) * 400;
+    Game.enemies.push(new Ent.Enemy(kind, x, y, def));
+    Game.popup(Game.player.x, Game.player.y - 80, '¡GRADO ESPECIAL: ' + def.name + '!', '#ff2b6e');
+    Game.flash('#3a0a18'); Game.shake(8);
   }
 
   /* ---------- Daño / muerte ---------- */
@@ -272,7 +278,7 @@
       this.burst(e.x, e.y, '#6a3b9e', 8);
       // sueltan XP y a veces yenes
       this.pickups.push(new Ent.Pickup(e.x, e.y, 'gem', e.xp));
-      if (Math.random() < (e.kind === 'boss' ? 1 : e.kind === 'tank' ? 0.6 : 0.16))
+      if (Math.random() < (e.big ? (e.scale >= 1.6 ? 1 : 0.6) : 0.16))
         this.pickups.push(new Ent.Pickup(e.x + 6, e.y, 'coin', e.gold));
     }
   };
@@ -401,6 +407,49 @@
       // el Púrpura queda ORBITANDO a Gojo causando daño masivo
       this.orbiters.push(new Ent.PurpleOrbiter(p, baseDmg * 1.8 * stats.power, 6.5, stats));
     });
+  };
+
+  // ===== SUKUNA — FŪGA (開): flecha de fuego con sello de manos =====
+  Game.fuga = function (p, baseDmg, stats) {
+    p.castAnim = 'fugaSign'; p.castT = 0.5; p.castDur = 0.5;
+    this.flash('#ff7a1a'); this.shake(8);
+    this.popup(p.x, p.y - 42, '開 — Fūga', '#ff8a3c');
+    if (window.SFX) SFX.fire();
+    const dir = p.facing > 0 ? 0 : Math.PI;
+    this.after(0.4, () => {
+      if (p.dead) return;
+      p.castAnim = 'fugaShoot'; p.castT = 0.3; p.castDur = 0.3;
+      this.shake(11); this.flash('#ff5a1a');
+      if (window.SFX) SFX.fire();
+      this.spawnProjectile(p.x + p.facing * 22, p.y - 6, dir, 540, baseDmg * 4.2 * stats.power, {
+        color: '#ff7a1a', kind: 'fire', pierce: 999, life: 1.35, radius: 30 * stats.area, knockback: 140
+      });
+      this.burst(p.x + p.facing * 26, p.y - 6, '#ff8a1a', 18);
+    });
+  };
+
+  // ===== SUKUNA — EXPANSIÓN DE DOMINIO: SANTUARIO MALÉVOLO (伏魔御厨子) =====
+  Game.malevolentShrine = function (p, baseDmg, stats) {
+    p.domainT = 2.8; p.domainDur = 2.8;
+    this.flash('#ffffff'); this.shake(14);
+    this.effects.push(new MalevolentShrineFx(p));
+    UI.showDomainLine('領域展開', 'Ryōiki Tenkai', 'Expansión de Dominio');
+    if (window.SFX) { SFX.sayDomain('領域展開、伏魔御厨子'); SFX.domainBoom(); }
+    this.after(0.6, () => {
+      if (p.dead) return;
+      this.flash('#3a0608'); this.shake(20);
+      UI.showDomainLine('伏魔御厨子', 'Fukuma Mizushi', 'Santuario Malévolo');
+    });
+    this.after(2.8, () => UI.hideDomainLine());
+    // sure-hit CONTINUO: el santuario desmantela todo lo que hay alrededor sin cesar
+    const dmg = baseDmg * 2.0 * stats.power;
+    for (let i = 0; i < 11; i++) {
+      this.after(0.5 + i * 0.21, () => {
+        if (p.dead) return;
+        this.enemiesInRadius(p.x, p.y, 800).forEach(e => this.damage(e, dmg, { color: '#ffd0c0' }));
+        this.shake(5);
+      });
+    }
   };
 
   /* ---------- Energía maldita ---------- */
@@ -793,6 +842,39 @@
         // anillos de choque escalonados
         ctx.strokeStyle = '#e0b6ff';
         for (let i = 0; i < 3; i++) { const rr = vt * 920 - i * 75; if (rr > 0) { ctx.globalAlpha = fade * Math.max(0, 1 - rr / 920); ctx.lineWidth = 9 * Math.max(0, 1 - rr / 920); ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.stroke(); } }
+      }
+      ctx.restore(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    }
+  }
+
+  // Cinemática del SANTUARIO MALÉVOLO (伏魔御厨子): santuario real + tajos sin fin
+  class MalevolentShrineFx {
+    constructor(p) { this.p = p; this.life = 2.8; this.max = 2.8; this.t = 0; this.dead = false; this.slashes = []; }
+    update(dt) {
+      this.life -= dt; this.t += dt; if (this.life <= 0) this.dead = true;
+      if (this.t > 0.5 && Math.random() < 0.8) this.slashes.push({ x: (Math.random() - .5) * 920, y: (Math.random() - .5) * 540, a: Math.random() * Math.PI * 2, life: 0.28 });
+      this.slashes.forEach(s => s.life -= dt); this.slashes = this.slashes.filter(s => s.life > 0);
+    }
+    draw(ctx, cam) {
+      const x = this.p.x - cam.x, y = this.p.y - cam.y, t = this.t;
+      const fade = this.life < 0.5 ? this.life / 0.5 : 1, open = Math.min(1, t / 0.5);
+      ctx.save();
+      // velo oscuro carmesí del dominio
+      ctx.globalAlpha = fade;
+      const vg = ctx.createRadialGradient(x, y, 20, x, y, 780);
+      vg.addColorStop(0, `rgba(40,6,10,${0.55 * open})`); vg.addColorStop(0.6, `rgba(18,3,6,${0.8 * open})`); vg.addColorStop(1, `rgba(6,1,3,${0.94 * open})`);
+      ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+      // SANTUARIO real, grande, de fondo
+      if (Assets.sukunaReady) { ctx.globalAlpha = fade * open; Assets.drawSukunaFx(ctx, Assets.SUKUNA.fx.shrine, x, y - 40, 380 * open, 0, false); }
+      // tajos (Desmantelar) cruzando toda la pantalla
+      ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = '#ffe0d4'; ctx.lineWidth = 2;
+      for (const s of this.slashes) { ctx.globalAlpha = Math.min(1, s.life * 5) * fade; const len = 130; ctx.beginPath(); ctx.moveTo(x + s.x - Math.cos(s.a) * len, y + s.y - Math.sin(s.a) * len); ctx.lineTo(x + s.x + Math.cos(s.a) * len, y + s.y + Math.sin(s.a) * len); ctx.stroke(); }
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+      // Sukuna haciendo el sello, por delante del santuario
+      if (Assets.sukunaReady) {
+        const frames = Assets.SUKUNA.anims.domainSign.frames.length;
+        const fi = Math.min(frames - 1, Math.floor(open * (frames - 1)));
+        Assets.drawSukunaSprite(ctx, 'domainSign', fi, x, y + 20, 62, this.p.facing);
       }
       ctx.restore(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     }
