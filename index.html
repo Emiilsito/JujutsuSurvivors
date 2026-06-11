@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Jujutsu Survivors</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game" width="960" height="540"></canvas>
+
+  <!-- ===== MENU PRINCIPAL ===== -->
+  <div id="menu" class="screen">
+    <div class="title">
+      <h1>JUJUTSU<span>SURVIVORS</span></h1>
+      <p class="subtitle">呪術廻戦 — Survivor</p>
+    </div>
+    <div class="menu-wallet">Yenes: <b id="menuGold">0</b> ¥</div>
+    <div class="char-select" id="charSelect"></div>
+    <div class="menu-buttons">
+      <button id="playBtn" class="big-btn">JUGAR</button>
+      <button id="saveBtn" class="ghost-btn">Guardar progreso</button>
+      <button id="resetBtn" class="ghost-btn danger">Borrar datos</button>
+    </div>
+    <p class="hint">Mover: <b>WASD</b> · Ataque automático · <b>E</b> Dominio · <b>Q</b> Púrpura (Gojo, Nv.10)</p>
+  </div>
+
+  <!-- ===== HUD EN JUEGO ===== -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="xp-bar"><div id="xpFill"></div><span id="lvlText">Nv. 1</span></div>
+      <div class="hud-stats">
+        <span id="timeText">00:00</span>
+        <span id="killText">☠ 0</span>
+        <span id="goldText">0 ¥</span>
+      </div>
+    </div>
+    <div class="hud-hp"><div id="hpFill"></div><span id="hpText"></span></div>
+    <div class="hud-energy"><div id="energyFill"></div><span id="energyText"></span></div>
+    <div id="abilityIcon" class="ability-icon">E</div>
+    <div id="abilityIcon2" class="ability-icon ability-icon2 hidden">Q</div>
+  </div>
+
+  <!-- ===== SUBIDA DE NIVEL ===== -->
+  <div id="levelup" class="screen overlay hidden">
+    <h2>¡SUBES DE NIVEL!</h2>
+    <div class="upgrades" id="upgradeList"></div>
+  </div>
+
+  <!-- ===== PAUSA ===== -->
+  <div id="pause" class="screen overlay hidden">
+    <h2>PAUSA</h2>
+    <div class="menu-buttons">
+      <button id="resumeBtn" class="big-btn">Continuar</button>
+      <button id="quitBtn" class="ghost-btn">Salir al menú</button>
+    </div>
+  </div>
+
+  <!-- ===== GAME OVER ===== -->
+  <div id="gameover" class="screen overlay hidden">
+    <h2 id="goTitle">DERROTADO</h2>
+    <div class="go-stats" id="goStats"></div>
+    <button id="goBtn" class="big-btn">Volver al menú</button>
+  </div>
+
+  <div id="domainLine" class="domain-line hidden"></div>
+
+  <div id="toast" class="toast hidden"></div>
+</div>
+
+<script src="js/assets.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/input.js"></script>
+<script src="js/save.js"></script>
+<script src="js/characters.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

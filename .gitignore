@@ -1,0 +1,25 @@
+# ---- Intermedios de las herramientas (se regeneran con tools/) ----
+tools/gojo.bin
+tools/bands.json
+tools/fx.json
+tools/strips/
+# Nota: assets/gojo.png SÍ se versiona (lo carga el juego en runtime).
+
+# ---- Dependencias / build ----
+node_modules/
+dist/
+build/
+*.log
+npm-debug.log*
+
+# ---- Sistema operativo ----
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+# ---- Editores / IDE ----
+.vscode/
+.idea/
+*.swp
+*~
