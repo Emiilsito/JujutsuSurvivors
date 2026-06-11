@@ -116,8 +116,11 @@
       if (this.key === 'gojo' && Assets.gojoReady) {
         let anim, fi;
         if (this.castT > 0) {
-          // combinando Rojo+Azul: mantiene la pose de empuje
-          anim = 'attack'; fi = 2;
+          // lanzando la técnica: recorre los frames de empuje (no se queda fijo)
+          anim = 'attack';
+          const frames = Assets.GOJO.anims.attack.frames.length;
+          const k = 1 - this.castT / (this.castDur || 1);   // 0..1
+          fi = Math.min(frames - 1, Math.floor(k * frames * 1.4));
         } else if (this.attackT > 0) {
           anim = (this.attackKind === 'punch') ? 'punch' : 'attack';
           const frames = Assets.GOJO.anims[anim].frames.length;

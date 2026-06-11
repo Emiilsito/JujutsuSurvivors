@@ -386,7 +386,7 @@
 
   // ===== HOLLOW PÚRPURA (definitiva 2): Rojo + Azul → Púrpura orbitando =====
   Game.startPurple = function (p, baseDmg, stats) {
-    p.castT = 1.0;                   // Gojo sostiene la pose mientras combina los orbes
+    p.castT = 1.0; p.castDur = 1.0;  // Gojo sostiene la pose mientras combina los orbes
     this.flash('#a23cff'); this.shake(14);
     this.popup(p.x, p.y - 40, '虚式「茈」', '#c77bff');
     this.popup(p.x, p.y - 22, 'Imaginary Technique: PURPLE', '#c77bff');
@@ -461,7 +461,7 @@
     this.popup(p.x, p.y - 40, 'HOLLOW PURPLE 200%', '#c77bff');
     this.effects.push(new Purple200Fx(p));
     if (window.SFX) { SFX.purpleCharge(); SFX.purpleBoom(); }
-    p.castT = 0.6;
+    p.castT = 0.95; p.castDur = 0.95;
     // Gojo se hace daño al sobreesforzarse (no letal: deja al menos 1 de vida)
     const self = Math.min(p.hp - 1, Math.round(p.maxhp * 0.30));
     p.hp -= Math.max(0, self); p.hurtT = 0.6; p.nosebleed = true;
@@ -728,34 +728,71 @@
     }
   }
 
-  // HOLLOW PURPLE 200%: Gojo descarga el púrpura hacia abajo (alcance infinito)
+  // HOLLOW PURPLE 200% — explosión PROCEDURAL que Gojo desata sobre sí mismo.
+  // Carga el orbe entre las manos, implota y detona envolviéndolo. (Sin sprites
+  // pegados: todo dibujado y animado; el propio Gojo hace la animación de lanzarlo.)
+  const CHARGE = 0.45;
   class Purple200Fx {
-    constructor(p) { this.p = p; this.life = 1.2; this.max = 1.2; this.t = 0; this.dead = false; }
-    update(dt) { this.life -= dt; this.t += dt; if (this.life <= 0) this.dead = true; }
+    constructor(p) {
+      this.p = p; this.life = 1.7; this.max = 1.7; this.t = 0; this.dead = false; this._burst = false;
+      this.rays = []; for (let i = 0; i < 18; i++) this.rays.push(Math.random() * Math.PI * 2);
+    }
+    update(dt, G) {
+      this.life -= dt; this.t += dt; if (this.life <= 0) this.dead = true;
+      // carga: partículas siendo atraídas al orbe
+      if (this.t < CHARGE && Math.random() < 0.9) {
+        const a = Math.random() * Math.PI * 2, dd = 110 + Math.random() * 130;
+        G.particles.push(new Ent.Particle(this.p.x + Math.cos(a) * dd, this.p.y - 6 + Math.sin(a) * dd,
+          '#e0b6ff', { ang: a + Math.PI, speed: dd * 3.2, life: 0.22, size: 2 }));
+      }
+      // detonación: estallido de metralla luminosa (una vez)
+      if (!this._burst && this.t >= CHARGE) {
+        this._burst = true;
+        for (let i = 0; i < 70; i++) {
+          const a = Math.random() * Math.PI * 2, sp = 180 + Math.random() * 380;
+          G.particles.push(new Ent.Particle(this.p.x, this.p.y - 6, i % 4 === 0 ? '#ffffff' : '#c77bff',
+            { ang: a, speed: sp, life: 0.5 + Math.random() * 0.5, size: 2 + Math.random() * 3 }));
+        }
+      }
+    }
     draw(ctx, cam) {
-      const x = this.p.x - cam.x, y = this.p.y - cam.y, t = this.t;
+      const x = this.p.x - cam.x, y = this.p.y - cam.y - 6, t = this.t;
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      if (t < 0.35) {
-        // carga del orbe sobre Gojo
-        const k = t / 0.35, r = 18 + k * 64;
-        const g = ctx.createRadialGradient(x, y - 28, 2, x, y - 28, r);
-        g.addColorStop(0, '#fff'); g.addColorStop(0.4, '#a23cff'); g.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y - 28, r, 0, 7); ctx.fill();
+      if (t < CHARGE) {
+        // ----- CARGA: orbe creciente entre las manos de Gojo -----
+        const hx = x + (this.p.facing > 0 ? 14 : -14), hy = y;
+        const k = t / CHARGE, r = 6 + k * 42 + Math.sin(t * 30) * 2;
+        const g = ctx.createRadialGradient(hx, hy, 1, hx, hy, r * 1.6);
+        g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, '#a23cff'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalAlpha = 0.95; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(hx, hy, r * 1.6, 0, 7); ctx.fill();
+        // relámpagos saliendo del núcleo
+        ctx.strokeStyle = '#e8c8ff'; ctx.lineWidth = 2; ctx.globalAlpha = 0.9;
+        for (let kk = 0; kk < 5; kk++) { ctx.beginPath(); ctx.moveTo(hx, hy); let a = t * 6 + kk * 1.3; for (let s = 1; s <= 3; s++) { a += (Math.random() - .5) * 1.1; ctx.lineTo(hx + Math.cos(a) * r * s / 3, hy + Math.sin(a) * r * s / 3); } ctx.stroke(); }
+        // anillos convergiendo
+        ctx.strokeStyle = '#c77bff'; ctx.lineWidth = 2;
+        for (let i = 0; i < 3; i++) { const rr = r * 1.6 + (1 - ((t * 1.8 + i * 0.33) % 1)) * 95; ctx.globalAlpha = 0.4; ctx.beginPath(); ctx.arc(hx, hy, rr, 0, 7); ctx.stroke(); }
       } else {
-        const vt = t - 0.35, fade = this.life < 0.45 ? this.life / 0.45 : 1;
-        // HAZ vertical descendente (alcance infinito)
-        const bw = 64 + vt * 60;
-        const bg = ctx.createLinearGradient(x - bw, 0, x + bw, 0);
-        bg.addColorStop(0, 'rgba(0,0,0,0)'); bg.addColorStop(0.5, `rgba(180,90,255,${0.85 * fade})`); bg.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = bg; ctx.fillRect(x - bw, y - 36, bw * 2, H + 200);
-        ctx.fillStyle = `rgba(255,255,255,${0.65 * fade})`; ctx.fillRect(x - bw * 0.28, y - 36, bw * 0.56, H + 200);
-        // velo púrpura a pantalla completa
-        ctx.globalAlpha = 0.4 * fade;
-        const vg = ctx.createRadialGradient(x, y, 20, x, y, 1000); vg.addColorStop(0, '#c77bff'); vg.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
-        // onda expansiva enorme
-        ctx.strokeStyle = `rgba(224,182,255,${fade})`; ctx.lineWidth = 10 * fade;
-        ctx.beginPath(); ctx.arc(x, y, vt * 1500, 0, 7); ctx.stroke();
+        // ----- DETONACIÓN: explosión envolviendo a Gojo -----
+        const vt = t - CHARGE, fade = this.life < 0.5 ? this.life / 0.5 : 1;
+        const ease = 1 - Math.pow(1 - Math.min(1, vt / 0.5), 3);
+        // velo púrpura a pantalla
+        ctx.globalAlpha = 0.5 * fade * (1 - ease * 0.35);
+        const vg = ctx.createRadialGradient(x, y, 10, x, y, 720);
+        vg.addColorStop(0, '#c77bff'); vg.addColorStop(0.55, '#4a1a7a'); vg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+        // rayos de luz rotando (god rays)
+        ctx.globalAlpha = 0.45 * fade * (1 - ease);
+        ctx.save(); ctx.translate(x, y); ctx.rotate(vt * 0.7); ctx.fillStyle = '#e0b6ff';
+        for (const a of this.rays) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a - 0.02) * 560, Math.sin(a - 0.02) * 560); ctx.lineTo(Math.cos(a + 0.02) * 560, Math.sin(a + 0.02) * 560); ctx.closePath(); ctx.fill(); }
+        ctx.restore();
+        // núcleo que se expande
+        const cr = 28 + ease * 140;
+        const cg = ctx.createRadialGradient(x, y, 2, x, y, cr);
+        cg.addColorStop(0, `rgba(255,255,255,${fade})`); cg.addColorStop(0.4, `rgba(180,90,255,${fade})`); cg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalAlpha = 1; ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(x, y, cr, 0, 7); ctx.fill();
+        // anillos de choque escalonados
+        ctx.strokeStyle = '#e0b6ff';
+        for (let i = 0; i < 3; i++) { const rr = vt * 920 - i * 75; if (rr > 0) { ctx.globalAlpha = fade * Math.max(0, 1 - rr / 920); ctx.lineWidth = 9 * Math.max(0, 1 - rr / 920); ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.stroke(); } }
       }
       ctx.restore(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     }
